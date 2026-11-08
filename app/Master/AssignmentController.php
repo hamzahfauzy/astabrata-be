@@ -115,7 +115,7 @@ class AssignmentController {
 
     static function query(){
         return DB::table('user_assignment')
-                ->select('user_assignment.*, users.name, users.email, users.username, users.is_active, instances.name instance_name, instances.region_type, CASE WHEN instances.region_type = 0 THEN "Kabupaten Asahan" ELSE instances.region_type END region, regions.name region_name, villages.name village_name')
+                ->select('user_assignment.*, users.name, users.code, users.email, users.username, users.is_active, instances.name instance_name, instances.region_type, CASE WHEN instances.region_type = 0 THEN "Kabupaten Asahan" ELSE instances.region_type END region, regions.name region_name, villages.name village_name')
                 ->leftJoin('users','users.id','=','user_assignment.user_id')
                 ->leftJoin('instances','instances.id','=','user_assignment.model_id AND user_assignment.model_name = "instances"')
                 ->leftJoin('regions','regions.id','=','instances.region_id')

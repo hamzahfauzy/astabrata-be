@@ -32,19 +32,14 @@ export default class AssignmentController extends CrudController {
             createLabel: 'Buat Penugasan',
             breadcrumbs: [],
             columns: [
+                {label: 'Code', key: 'code', value: data => '<span class="text-decoration-none link-brand font-monospace small">' + data + '</span>'},
                 {
                     label: 'Nama', key: 'name',
                     value: function(data, record) {
                         return '<a href="/users/'+record.user_id+'" class="text-decoration-none link-brand fw-bold" router-link>' + data + '</a>'
                     }
                 },
-                {
-                    label: 'Email', key: 'email',
-                    value: function(data, record) {
-                        return '<a href="mailto:'+data+'" class="text-decoration-none link-brand font-monospace small" router-link>' + data + '</a>'
-                    }
-                },
-                {label: 'Username', key: 'username'},
+                {label: 'Email', key: 'email', value: data => '<span class="text-decoration-none link-brand font-monospace small">' + data + '</span>'},
                 {
                     label: 'Status', key: 'is_active', 
                     value: function(data, record){
@@ -85,6 +80,7 @@ export default class AssignmentController extends CrudController {
                 {label: 'Penugasan', route: '/master/assignments'}
             ],
             fields: [
+                {name: 'code', label: 'Kode', type: 'text', required: true},
                 {name: 'name', label: 'Nama', type: 'text', required: true},
                 {name: 'email', label: 'Email', type: 'text', required: true},
                 {name: 'username', label: 'Username', type: 'text', required: true},
@@ -112,6 +108,7 @@ export default class AssignmentController extends CrudController {
                 {label: 'Penugasan', route: '/master/assignments'}
             ],
             fields: [
+                {name: 'code', label: 'Kode', type: 'text', required: true},
                 {name: 'name', label: 'Nama', type: 'text', required: true},
                 {name: 'email', label: 'Email', type: 'text', required: true},
                 {name: 'username', label: 'Username', type: 'text', required: true},
