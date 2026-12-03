@@ -1,16 +1,16 @@
 import Route from "../src/core/routes.js";
 import Http from "./core/http.js";
-import { isAuthenticated } from "./libs/functions.js";
+import { isAuthenticated, isGuest } from "./libs/functions.js";
 
 const userData = {}
 
 // AUTH ROUTE
 
-Route.add("/login", 'views/layouts/auth', function(){
+Route.add("/login", 'views/layouts/auth', isGuest, function(){
     document.title = 'Login'
 }, ['AuthController', 'index'])
 
-Route.add("/forget-password", 'views/layouts/auth', function(){
+Route.add("/forget-password", 'views/layouts/auth', isGuest, function(){
     document.title = 'Forget Password'
 }, ['AuthController', 'forgetPassword'])
 
@@ -99,6 +99,23 @@ Route.add('/master/assignments/create', 'views/layouts/app', isAuthenticated, ()
 Route.add('/master/assignments/:id/edit', 'views/layouts/app', isAuthenticated, () => {
     document.title = 'Edit Penugasan'
 }, ['Master/AssignmentController','edit'])
+
+// Master Data Source
+Route.add('/master/data-sources', 'views/layouts/app', isAuthenticated, () => {
+    document.title = 'Sumber Data'
+}, ['Master/DataSourceController','index'])
+
+Route.add('/master/data-sources/create', 'views/layouts/app', isAuthenticated, () => {
+    document.title = 'Input Sumber Data'
+}, ['Master/DataSourceController','create'])
+
+Route.add('/master/data-sources/:id/edit', 'views/layouts/app', isAuthenticated, () => {
+    document.title = 'Edit Sumber Data'
+}, ['Master/DataSourceController','edit'])
+
+Route.add('/master/data-sources/:id', 'views/layouts/app', isAuthenticated, () => {
+    document.title = 'Detail Sumber Data'
+}, ['Master/DataSourceController','show'])
 
 
 export default Route.getRoutes();

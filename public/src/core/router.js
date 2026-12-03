@@ -183,8 +183,6 @@ export default class Router {
 
         await isAuthenticated(context)
 
-        console.log(context.app)
-
         context.params = {};
 
         this.context = context;

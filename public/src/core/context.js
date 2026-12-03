@@ -95,15 +95,35 @@ export default class Context {
 
     async refresh() {
 
-        this.destroy();
-
-        const html = await this.controller[this.method](this);
-
         const routerView = document.querySelector("[data-vtprouter]");
 
-        routerView.innerHTML = html;
+        if (!routerView) return;
 
-        this.mount();
+        this.destroy();
+
+        try {
+
+            this.showLoading();
+
+            const html = await this.controller[this.method](this);
+
+            routerView.innerHTML = html;
+
+            this.mount();
+
+        } catch (error) {
+
+            console.error(error);
+
+            routerView.innerHTML = `
+                <div class="alert alert-danger">
+                    Gagal memuat halaman.
+                    <br>
+                    ${error.message}
+                </div>
+            `;
+
+        }
 
     }
 
@@ -140,6 +160,27 @@ export default class Context {
 
         // 5. Append the script to the body to trigger the network fetch
         document.body.appendChild(myScript);
+    }
+
+    showLoading() {
+        const routerView = document.querySelector("[data-vtprouter]");
+
+        if (!routerView) return;
+
+        routerView.innerHTML = `
+            <div class="vtp-loading">
+                <div class="vtp-spinner"></div>
+                <p>Memuat halaman...</p>
+            </div>
+        `;
+    }
+
+    hideLoading() {
+        const routerView = document.querySelector("[data-vtprouter]");
+
+        if (!routerView) return;
+
+        routerView.innerHTML = "";
     }
 
 }

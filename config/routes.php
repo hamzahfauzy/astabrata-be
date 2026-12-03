@@ -50,7 +50,19 @@ Route::crud('/master/instances', [\App\Master\InstanceController::class, 'config
 Route::crud('/master/periods', [\App\Master\PeriodController::class, 'config'], 'periods.', isAuthenticated());
 Route::crud('/master/assignments', [\App\Master\AssignmentController::class, 'config'], 'assignments.', isAuthenticated());
 
+Route::get('/master/data-sources', isAuthenticated(), permissionMiddleware('data-sources.index'), [\App\Master\DataSourceController::class, 'index']);
+Route::post('/master/data-sources', isAuthenticated(), permissionMiddleware('data-sources.create'), [\App\Master\DataSourceController::class, 'create']);
+Route::put('/master/data-sources/{id}', isAuthenticated(), permissionMiddleware('data-sources.show'), [\App\Master\DataSourceController::class, 'update']);
+Route::get('/master/data-sources/{id}', isAuthenticated(), permissionMiddleware('data-sources.show'), [\App\Master\DataSourceController::class, 'show']);
+// Route::delete('/master/data-sources/{id}', isAuthenticated(), permissionMiddleware('data-sources.destroy'), [\App\Master\DataSourceController::class, 'destroy']);
+Route::get('/master/data-sources/{id}/download-source', isAuthenticatedUrl(), permissionMiddleware('data-sources.show'), [\App\Master\DataSourceController::class, 'downloadSource']);
+Route::post('/master/data-sources/{id}/run', isAuthenticated(), permissionMiddleware('data-sources.run'), [\App\Master\DataSourceController::class, 'run']);
+Route::get('/master/data-sources/{id}/runs', isAuthenticated(), permissionMiddleware('data-sources.runs'), [\App\Master\DataSourceController::class, 'runs']);
+Route::get('/master/data-source-runs/{runId}', isAuthenticated(), permissionMiddleware('data-sources.run-detail'), [\App\Master\DataSourceController::class, 'runDetail']);
+
 Route::get('/master/villages/find-by-region-name/{name}', isAuthenticated(), permissionMiddleware('villages.index'), [\App\Master\VillageController::class, 'findByRegionName']);
 Route::get('/master/villages/find-by-region-id/{id}', isAuthenticated(), permissionMiddleware('villages.index'), [\App\Master\VillageController::class, 'findByRegionId']);
 
 Route::get('/master/regions', isAuthenticated(), permissionMiddleware('regions.index'), [\App\Master\RegionController::class, 'get']);
+
+Route::get('/dtsen/get-keluarga', isAuthenticated(), permissionMiddleware('dtsen.get-keluarga'), [\App\DtsenController::class, 'getKeluarga']);

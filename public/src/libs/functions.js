@@ -33,6 +33,18 @@ export async function isAuthenticated(ctx)
     return false
 }
 
+export async function isGuest(ctx)
+{
+    const token = localStorage.getItem('token')
+    if(token)
+    {
+        ctx.redirect('/')
+        return false
+    }
+
+    return true
+}
+
 export function isRouteActive(activeState){
     const path = window.location.pathname.replace(/\/$/, "");
 

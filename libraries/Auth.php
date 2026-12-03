@@ -111,6 +111,32 @@ class Auth
         return $user;
     }
 
+    public function userUrl()
+    {
+        $token = request()->query('auth_key');
+
+        if (!$token) {
+            return null;
+        }
+
+        $user = DB::exec("SELECT u.* FROM users u JOIN user_tokens t ON u.id=t.user_id WHERE t.token=? AND t.expires_at > NOW()", [
+            hash('sha256', $token),
+        ])->fetchObject();
+
+        if(empty($user))
+        {
+            throw new \Exception('Token is not valid.');
+        }
+
+        $user->roles = DB::table('user_roles')->select('roles.id, roles.name')->where('user_id', $user->id)->leftJoin('roles','roles.id','=','user_roles.role_id')->get();
+
+        unset($user->password);
+
+        $user->permissions = $this->permissions($user);
+
+        return $user;
+    }
+
     public function check(): bool
     {
         return request()->user() !== null;

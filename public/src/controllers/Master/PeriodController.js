@@ -35,7 +35,7 @@ export default class PeriodController extends CrudController {
                     label: 'Status', key: 'status', 
                     value: function(data, record){
                         const template = '<span class="badge rounded-pill px-3 py-2 border '+(data == 'ACTIVE' ? 'text-success-emphasis bg-success-subtle border-success-subtle' : 'text-danger-emphasis bg-danger-subtle border-danger-subtle')+'">value</span>'
-                        return template.replace('value', data == 'ACTIVE' ? 'Active' : 'In Active')
+                        return template.replace('value', data == 'ACTIVE' ? 'Aktif' : 'Tidak Aktif')
                     }
                 },
             ],
@@ -88,7 +88,7 @@ export default class PeriodController extends CrudController {
                 {name: 'status', label: 'Status', type: 'select', options: [
                     {label: 'Aktif', value: 'ACTIVE'},
                     {label: 'Tidak Aktif', value: 'INACTIVE'},
-                ], required: true},
+                ], defaultValue: 'INACTIVE', required: true},
             ],
         },
         edit: {

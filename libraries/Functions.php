@@ -66,6 +66,11 @@ function isAuthenticated()
     return [\Libraries\Middlewares\AuthMiddleware::class, 'handle'];
 }
 
+function isAuthenticatedUrl()
+{
+    return [\Libraries\Middlewares\AuthUrlMiddleware::class, 'handle'];
+}
+
 function periodActive()
 {
     return function(Request $request){

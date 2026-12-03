@@ -54,7 +54,7 @@ class RequestLogger
 
     protected function writeRequestLog(): void
     {
-        $user = request()->user() ?? [];
+        $user = auth()->user() ?? [];
         $this->logger->log([
             'datetime' => date('Y-m-d H:i:s'),
             'request_id' => $this->requestId,
