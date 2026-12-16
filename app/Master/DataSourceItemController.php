@@ -31,7 +31,7 @@ class DataSourceItemController {
 
         $config = [
             'searchable' => ['data_source_items.name','data_source_items.nik','data_source_items.no_kk','regions.name','regions.code','villages.name','villages.code'],
-            'filterable' => ['data_source_id'=>'data_source_id','data_source_items.region_code','data_source_items.village_code'],
+            'filterable' => ['data_source_id','data_source_items.region_code','data_source_items.village_code'],
             'sortable' => [],
         ];
         $query = self::query();
