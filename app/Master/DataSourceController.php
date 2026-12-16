@@ -87,7 +87,8 @@ class DataSourceController
                 'no_kk_key',
                 'name_key',
                 'region_key',
-                'village_key'
+                'village_key',
+                'address_key',
             ];
 
             $mapping = [];
@@ -194,6 +195,7 @@ class DataSourceController
                     name_key,
                     region_key,
                     village_key,
+                    address_key,
                     source_options,
                     status
                 ) VALUES (
@@ -209,6 +211,7 @@ class DataSourceController
                     :name_key,
                     :region_key,
                     :village_key,
+                    :address_key,
                     :source_options,
                     :status
                 )
@@ -233,6 +236,7 @@ class DataSourceController
                 ':name_key' => $mapping['name_key'],
                 ':region_key' => $mapping['region_key'],
                 ':village_key' => $mapping['village_key'],
+                ':address_key' => $mapping['address_key'],
 
                 ':source_options' => $options !== null
                     ? json_encode($options, JSON_THROW_ON_ERROR)
@@ -374,7 +378,8 @@ class DataSourceController
                 'no_kk_key',
                 'name_key',
                 'region_key',
-                'village_key'
+                'village_key',
+                'address_key',
             ];
 
             $mapping = [];
@@ -532,6 +537,7 @@ class DataSourceController
                     name_key = :name_key,
                     region_key = :region_key,
                     village_key = :village_key,
+                    address_key = :address_key,
                     source_options = :source_options,
                     status = :status,
                     updated_at = NOW()
@@ -558,6 +564,7 @@ class DataSourceController
                 ':name_key' => $mapping['name_key'],
                 ':region_key' => $mapping['region_key'],
                 ':village_key' => $mapping['village_key'],
+                ':address_key' => $mapping['address_key'],
 
                 ':source_options' => $options !== null
                     ? json_encode($options, JSON_THROW_ON_ERROR)
@@ -630,6 +637,28 @@ class DataSourceController
 
         return Response::json(
             'Data source berhasil dihapus.',
+            []
+        );
+    }
+
+    public function activate(Request $request)
+    {
+        $sql = "UPDATE data_sources SET status = 'INACTIVE' WHERE 1";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute();
+
+        $sql = "UPDATE data_sources SET status = 'ACTIVE' WHERE id = :id";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':id' => $request->params('id')
+        ]);
+
+        return Response::json(
+            'Data source berhasil diaktifkan.',
             []
         );
     }
@@ -963,6 +992,12 @@ class DataSourceController
             $data['source_options'] = $data['source_options']
                 ? json_decode($data['source_options'], true)
                 : null;
+
+            $stmt = $this->db->prepare("SELECT * FROM data_source_runs WHERE data_source_id = ?");
+
+            $stmt->execute([$id]);
+
+            $data['histories'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             return Response::json('Detail data source berhasil diambil.', $data);
 

@@ -172,8 +172,9 @@ export default class HttpClient {
 
     }
 
-    patch(url, data, options = {}) {
+    patch(url, options = {}) {
 
+        const data = new FormData
         data.append('_method', 'PATCH')
 
         return this.request("POST", url, data, options);

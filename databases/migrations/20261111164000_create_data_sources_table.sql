@@ -1,4 +1,3 @@
-
 CREATE TABLE data_sources (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
 
@@ -18,6 +17,7 @@ CREATE TABLE data_sources (
     name_key VARCHAR(100) NOT NULL,
     region_key VARCHAR(100) NOT NULL,
     village_key VARCHAR(100) NOT NULL,
+    address_key VARCHAR(100) NOT NULL,
 
     status ENUM('ACTIVE', 'INACTIVE')
         NOT NULL DEFAULT 'INACTIVE',
@@ -79,6 +79,7 @@ CREATE TABLE data_source_items (
 
     region_code VARCHAR(100) NOT NULL,
     village_code VARCHAR(100) NOT NULL,
+    address TEXT NOT NULL,
 
     metadata JSON DEFAULT NULL,
 

@@ -11,7 +11,7 @@ export default async function (props, ctx) {
     const action = props.action
     const actionPermissions = action.permissions
 
-    if(!ctx.app.can(userPermissions, actionPermissions)) return '';
+    if(actionPermissions && !ctx.app.can(userPermissions, actionPermissions)) return '';
 
     const data = props.data ?? {}
     var html = ''
@@ -23,7 +23,9 @@ export default async function (props, ctx) {
 
     if(action.type == 'button')
     {
-        html = '<button class="'+action.class+'" data-rowid="'+(data.id ?? '')+'">'+action.label+'</button>'
+        const idKey = action.idKey ? action.idKey : 'id'
+        const idValue = data[idKey]
+        html = '<button class="'+action.class+'" data-rowid="'+(idValue)+'">'+action.label+'</button>'
     }
     
     return html

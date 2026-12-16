@@ -1,0 +1,197 @@
+<!-- Header -->
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item">
+                <a href="/" router-link>Dashboard</a>
+            </li>
+            @component('breadcrumb', {
+                breadcrumbs: pageAttr.breadcrumbs,
+                title: pageAttr.title
+            })
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">
+                {{pageAttr.title}}
+            </h2>
+            <p class="text-muted mb-0">
+                {{pageAttr.subtitle}}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            @for(const action of actions)
+            @if(action.condition ? action.condition(data) : true)
+            @component('vtp-action', {
+                action,
+                data
+            })
+            @endif
+            @endfor
+        </div>
+    </div>
+</div>
+
+@if(success)
+<div class="alert alert-success">
+    {{ success }}
+</div>
+@endif
+
+<div class="card detail-card rounded-0">
+    
+    <div class="card-header detail-header d-flex justify-content-between align-items-center">
+        <h5 class="detail-title">
+            Detail KPM
+        </h5>
+    </div>
+    
+    <div class="card-body detail-body">
+        @for(const field of pageAttr.fields)
+        <div class="row detail-row">
+            <div class="col-sm-4 detail-label">{{field.label}}</div>
+            <div class="col-sm-8 detail-value">{{field.value ? field.value(data[field.key], data) : data[field.key]}}</div>
+        </div>
+        @endfor
+    </div>
+
+</div>
+
+<div class="card detail-card rounded-0 mt-3">
+    
+    <div class="card-header detail-header d-flex justify-content-between align-items-center">
+        <h5 class="detail-title">
+            Metadata KPM
+        </h5>
+    </div>
+    
+    <div class="card-body detail-body">
+        @for(const metadata of Object.entries(data.metadata))
+        <div class="row detail-row">
+            <div class="col-sm-4 detail-label">{{metadata[0]}}</div>
+            <div class="col-sm-8 detail-value">{{metadata[1]}}</div>
+        </div>
+        @endfor
+    </div>
+
+</div>
+
+<ul class="nav nav-pills gap-2 mb-3 mt-3" role="tablist">
+    @for(const [index, instrument] of data.instruments.entries())
+    <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-0 {{index === 0 ? 'active' : ''}}" data-bs-toggle="pill" data-bs-target="#instrument-{{instrument.code}}" type="button" role="tab">
+            {{instrument.code}}
+        </button>
+    </li>
+    @endfor
+</ul>
+
+<!-- Instrument Contents -->
+<div class="tab-content">
+    @for(const [index, instrument] of data.instruments.entries())
+    <div class="tab-pane fade {{index === 0 ? 'show active' : ''}}" id="instrument-{{instrument.code}}" role="tabpanel">
+        @for(const [idx, section] of instrument.config.form.sections.entries())
+        <div class="card detail-card rounded-0 mt-3">
+            <div class="card-header detail-header d-flex justify-content-between align-items-center">
+                <h5 class="detail-title mb-0">
+                    {{section.title}}
+                </h5>
+            </div>
+            <div class="card-body detail-body">
+                @for(const field of section.fields)
+                <div class="row detail-row">
+                    <div class="col-sm-4 detail-label">
+                        {{field.label}}
+                    </div>
+
+                    <div class="col-sm-8 detail-value">
+                        {{instrument.form_data[field.name] ?? '-'}}
+                    </div>
+                </div>
+                @endfor
+            </div>
+        </div>
+        @endfor
+
+        <div class="card detail-card rounded-0 mt-3">
+            <div class="card-header detail-header d-flex justify-content-between align-items-center">
+                <h5 class="detail-title mb-0">
+                    Data Lainnya
+                </h5>
+            </div>
+            <div class="card-body detail-body">
+                <div class="row detail-row">
+                    <div class="col-sm-4 detail-label">
+                        Pembuat
+                    </div>
+
+                    <div class="col-sm-8 detail-value">
+                        {{instrument.creator_name}}
+                    </div>
+                </div>
+
+                <div class="row detail-row">
+                    <div class="col-sm-4 detail-label">
+                        Tanggal
+                    </div>
+
+                    <div class="col-sm-8 detail-value">
+                        {{instrument.created_at}}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if(instrument.eligible_next_stage)
+        <div class="card detail-card rounded-0 mt-3">
+            <div class="card-header detail-header d-flex justify-content-between align-items-center">
+                <h5 class="detail-title mb-0">
+                    Aksi
+                </h5>
+            </div>
+            <div class="card-body detail-body">
+                @for(const [key, lifecycle] of Object.entries(instrument.config.lifecycle))
+                @if(['print','upload'].includes(key))
+                <div class="row detail-row">
+                    <div class="col-sm-4 detail-label">
+                        {{key == 'print' ? 'Instrumen' : 'Instrumen yang telah di tanda tangani'}}
+                    </div>
+                    <div class="col-sm-8 detail-value">
+                        @if(key == 'print')
+                        <a href="/public/instruments/{{instrument.id}}/print?auth_key={{userData.token}}" class="btn rounded-0 btn-warning" target="_blank">
+                            <i class="bi bi-printer"></i>
+                            Cetak
+                        </a>
+                        @elseif(key == 'upload')
+                        
+                        @if(instrument.attachment_url)
+                        @if(instrument.status == 'draft')
+                        <button class="btn rounded-0 btn-secondary" onclick="document.getElementById('instrument_attachment_{{instrument.code}}').click()">
+                            <i class="bi bi-upload"></i>
+                            Upload Berkas Baru
+                        </button>
+                        @endif
+                        <a href="/public/instruments/{{instrument.id}}/download?auth_key={{userData.token}}" target="_blank" class="btn btn-primary rounded-0">
+                            <i class="bi bi-download"></i>
+                            Unduh
+                        </a>
+                        @else
+                        <button class="btn rounded-0 btn-secondary" onclick="document.getElementById('instrument_attachment_{{instrument.code}}').click()">
+                            <i class="bi bi-upload"></i>
+                            Upload
+                        </button>
+                        @endif
+                        <input type="file" class="attachment" data-instrumentid="{{instrument.id}}" name="attachment" id="instrument_attachment_{{instrument.code}}" style="opacity: 0;width: 0px;">
+                        @endif
+                    </div>
+                </div>
+                @endif
+                @endfor
+            </div>
+        </div>
+        @endif
+    </div>
+    @endfor
+</div>

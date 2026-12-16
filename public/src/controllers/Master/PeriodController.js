@@ -45,7 +45,7 @@ export default class PeriodController extends CrudController {
                 //     label: 'View', type: 'link', 
                 //     url: row => { return '/master/periods/' + row.id }, 
                 //     class: '',
-                //     permissions: ['periods.view'],
+                //     permissions: ['periods.show'],
                 // },
                 {
                     label: 'Edit', type: 'link', 

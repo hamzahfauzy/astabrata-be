@@ -275,6 +275,61 @@ class Database
         return self::lastInsertId();
     }
 
+    
+    public function bulkInsert(array $data)
+    {
+        if (empty($data)) {
+            return false;
+        }
+
+        // Mendukung single insert maupun bulk insert
+        if (!isset($data[0]) || !is_array($data[0])) {
+            $data = [$data];
+        }
+
+        $this->type = 'insert';
+
+        // Ambil kolom dari baris pertama
+        $columns = array_keys($data[0]);
+
+        // Validasi konsistensi kolom
+        foreach ($data as $row) {
+            if (array_keys($row) !== $columns) {
+                throw new InvalidArgumentException(
+                    'Semua data harus memiliki struktur kolom yang sama.'
+                );
+            }
+        }
+
+        $columnNames = implode(', ', $columns);
+
+        // Buat placeholder untuk setiap baris
+        $rowPlaceholder = '(' . implode(', ', array_fill(0, count($columns), '?')) . ')';
+
+        $placeholders = implode(
+            ', ',
+            array_fill(0, count($data), $rowPlaceholder)
+        );
+
+        $sql = "INSERT INTO {$this->table} ({$columnNames}) VALUES {$placeholders}";
+
+        // Gabungkan seluruh value
+        $values = [];
+
+        foreach ($data as $row) {
+            $values = array_merge($values, array_values($row));
+        }
+
+        $stmt = self::getConnection()->prepare($sql);
+        $stmt->execute($values);
+
+        return [
+            'affected_rows' => $stmt->rowCount(),
+            'last_insert_id' => self::lastInsertId()
+        ];
+    }
+
+
     public function update(array $data)
     {
         $this->type = 'update';

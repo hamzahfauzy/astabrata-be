@@ -59,7 +59,7 @@ export default class UserController extends CrudController {
                     label: 'Lihat', type: 'link', 
                     url: row => { return '/users/' + row.id }, 
                     class: '',
-                    permissions: ['users.view'],
+                    permissions: ['users.show'],
                 },
                 {
                     label: 'Edit', type: 'link', 

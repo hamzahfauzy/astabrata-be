@@ -72,14 +72,76 @@ export class CrudController {
                 this.loadData(ctx);
             }
 
-            ctx.on('#searchForm', 'submit', e => {
+            ctx.on('.datatable-navigation', 'click', async e => {
+                e.preventDefault();
+
+                const link = e.target;
+                const path = link.getAttribute("href");
+
+                const currentUrl = new URL(location.href);
+                const targetUrl = new URL(path, location.origin);
+
+                // Gabungkan parameter current URL ke target URL
+                const params = new URLSearchParams(currentUrl.search);
+
+                targetUrl.searchParams.forEach((value, key) => {
+                    params.set(key, value);
+                });
+
+                // Update URL
+                targetUrl.search = params.toString();
+
+                history.pushState({}, "", targetUrl.pathname + targetUrl.search);
+
+                // Update query context
+                ctx.query = Object.fromEntries(
+                    new URLSearchParams(targetUrl.search)
+                );
+
+                document.querySelector('.data-loading').classList.remove('d-none')
+
+                // console.log(ctx.query)
+                await this.loadData(ctx);
+
+                // document.querySelector('.data-loading').classList.add('d-none')
+
+                return false
+            })
+
+            ctx.on('#searchForm', 'submit', async e => {
                 e.preventDefault()
 
                 const search = document.querySelector('input[name=search]').value
+                const path = this.config.baseUrl + '/?page=1&search=' + search
 
-                ctx.redirect(ctx.state.endpoint + '/?search=' + search)
+                const currentUrl = new URL(location.href);
+                const targetUrl = new URL(path, location.origin);
 
-                return false;
+                // Gabungkan parameter current URL ke target URL
+                const params = new URLSearchParams(currentUrl.search);
+
+                targetUrl.searchParams.forEach((value, key) => {
+                    params.set(key, value);
+                });
+
+                // Update URL
+                targetUrl.search = params.toString();
+
+                history.pushState({}, "", targetUrl.pathname + targetUrl.search);
+
+                // Update query context
+                ctx.query = Object.fromEntries(
+                    new URLSearchParams(targetUrl.search)
+                );
+
+                document.querySelector('.data-loading').classList.remove('d-none')
+
+                // console.log(ctx.query)
+                await this.loadData(ctx);
+
+                // document.querySelector('.data-loading').classList.add('d-none')
+
+                return false
             })
 
             ctx.on('.btn-delete', 'click', e => {
@@ -113,6 +175,7 @@ export class CrudController {
     }
 
     async loadData(ctx){
+        ctx.state.query = ctx.query
         ctx.state.query.search = ctx.query.search ?? ''
         ctx.state.query.page = ctx.query.page ?? 1
         

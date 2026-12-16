@@ -337,13 +337,19 @@ class DataSourceProcessor
                     $row,
                     $source['village_key']
                 ));
+                
+                $address = trim((string) $this->getValue(
+                    $row,
+                    $source['address_key']
+                ));
 
                 if (
                     $nik === '' ||
                     $noKK === '' ||
                     $name === '' ||
                     $region === '' ||
-                    $village === ''
+                    $village === '' ||
+                    $address === ''
                 ) {
                     throw new RuntimeException(
                         'Field wajib kosong.'
@@ -356,6 +362,7 @@ class DataSourceProcessor
                     $name,
                     $region,
                     $village,
+                    $address,
                     json_encode(
                         $row,
                         JSON_UNESCAPED_UNICODE |
@@ -421,8 +428,9 @@ class DataSourceProcessor
                     name,
                     region_code,
                     village_code,
+                    address,
                     metadata
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ");
 
             foreach ($batch as $row) {

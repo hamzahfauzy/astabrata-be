@@ -1,0 +1,92 @@
+<!-- Header -->
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item">
+                <a href="/" router-link>Dashboard</a>
+            </li>
+            @component('breadcrumb', {
+                breadcrumbs: pageAttr.breadcrumbs,
+                title: pageAttr.title
+            })
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">
+                {{pageAttr.title}}
+            </h2>
+            <p class="text-muted mb-0">
+                {{pageAttr.subtitle}}
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Table Card -->
+<form id="crud-form" method="post" class="m-0">
+<div class="card shadow-sm mb-4 rounded-0">
+    <div class="card-body p-3 mt-3">
+        @for(const field of pageAttr.fields)
+        @component('vtp-input', {
+            field, data
+        })
+        @endfor
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="card shadow-sm mb-4 rounded-0">
+    <div class="card-header detail-header d-flex justify-content-between align-items-center">
+        <h5 class="detail-title">
+            Daftar Usulan
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table datatable table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>NIK</th>
+                        <th>No. KK</th>
+                        <th>Hasil Identifikasi</th>
+                        <th>Kelengkapan</th>
+                        <th>Keterangan</th>
+                    </tr>
+                </thead>
+            
+                <tbody>
+                    @for(const candidate of candidates)
+                    <tr>
+                        <td class="py-3">{{candidate.name}}</td>
+                        <td class="py-3">{{candidate.nik}}</td>
+                        <td class="py-3">{{candidate.no_kk}}</td>
+                        <td class="py-3">{{candidate.instruments.find(i => i.code == 'AST-IDI-01').eligible_next_stage ? 'Layak Diusulkan' : 'Belum Layak'}}</td>
+                        <td class="py-3">
+                            {{candidate.instruments.find(i => !(i.eligible_next_stage && i.attachment_url)) ? '<span class="text-danger fw-bold">Belum Lengkap</span>' : '<span class="text-success fw-bold">Lengkap</span>'}}
+                            <input type="hidden" name="administrative_status[{{candidate.id}}]" value="{{candidate.instruments.find(i => !(i.eligible_next_stage && i.attachment_url)) ? 'Belum Lengkap' : 'Lengkap'}}">
+                        </td>
+                        <td class="py-3"></td>
+                    </tr>
+                    @endfor
+                    
+                    @if(candidates.length == 0)
+                    <tr>
+                        <td colspan="6"><span style="padding-top: 1rem;padding-bottom: 1rem;display:block;text-align: center;"><i>No Data Found!</i></span></td>
+                    </tr>
+                    @endif
+                </tbody>
+            </table>
+        </div>
+        @if(candidates.length)
+        <div class="card-footer p-3">
+            <input type="hidden" name="code" value="AST-ADM-01-B">
+            <button class="btn btn-normal rounded-0 btn-success">Submit</button>
+            <a href="{{ baseUrl }}" class="btn btn-normal rounded-0 btn-secondary" router-link>Batal</a>
+        </div>
+        @endif
+    </div>
+</div>
+</form>

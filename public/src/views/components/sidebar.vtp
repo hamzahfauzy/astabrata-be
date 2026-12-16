@@ -76,6 +76,15 @@
                     </a>
                 </li>
                 @endif
+
+                @if(isAllowed('logs.index'))
+                <li>
+                    <a href="/logs" class="nav-link vtp-side-menu {{isRouteActive('/logs/*') ? 'active' : ''}}" router-link>
+                        <i class="bi bi-gear"></i>
+                        Log Aktivitas
+                    </a>
+                </li>
+                @endif
                 <li>
                     <a href="javascript:void(0)" class="nav-link text-danger btn-logout">
                         <i class="bi bi-box-arrow-right"></i>

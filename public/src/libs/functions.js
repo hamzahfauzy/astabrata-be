@@ -21,12 +21,14 @@ export async function isAuthenticated(ctx)
 
         if(response.data)
         {
-            ctx.app.provide('userData', response.data)
+            const userData = response.data
+            userData.token = token
+            ctx.app.provide('userData', userData)
             return true
         }
         
     } catch (error) {
-        
+        localStorage.removeItem('token')
     }
 
     ctx.redirect('/login')

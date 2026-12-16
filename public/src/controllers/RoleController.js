@@ -45,7 +45,7 @@ export default class RoleController extends CrudController {
                     label: 'Lihat', type: 'link', 
                     url: row => { return '/roles/' + row.id }, 
                     class: '',
-                    permissions: ['roles.view'],
+                    permissions: ['roles.show'],
                 },
                 {
                     label: 'Edit', type: 'link', 

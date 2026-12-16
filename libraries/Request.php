@@ -13,7 +13,7 @@ class Request
     protected array $cookies;
     protected array $server;
 
-    protected array $otherData;
+    protected array $otherData = [];
 
     protected ?object $user = null;
 
@@ -82,7 +82,7 @@ class Request
         return [];
     }
 
-    public function setOtherData(string $key, mixed $data): void
+    public function setOtherData(string $key, array $data): void
     {
         $this->otherData[$key] = $data;
     }
@@ -135,13 +135,15 @@ class Request
 
     public function body(?string $key = null, mixed $default = null): mixed
     {
-        unset($this->body['_method']);
-        
+        $data = $this->body;
+
+        unset($data['_method']);
+
         if ($key === null) {
-            return $this->body;
+            return $data;
         }
 
-        return $this->body[$key] ?? $default;
+        return $data[$key] ?? $default;
     }
 
     public function file(?string $key = null): mixed
@@ -229,9 +231,7 @@ class Request
             return $this->params;
         }
 
-        $param = $this->params[$key] ?? $default;
-
-        return urldecode($param);
+        return $this->params[$key] ?? $default;
     }
 
     public function bearerToken(): ?string
@@ -265,5 +265,63 @@ class Request
             $this->all(),
             $rules
         )->validate();
+    }
+
+    /**
+     * Set body data.
+     */
+    public function setBody(array $data): self
+    {
+        $this->body = array_merge($this->body, $data);
+
+        return $this;
+    }
+
+    /**
+     * Set or update a single body field.
+     */
+    public function mergeBody(array $data): self
+    {
+        return $this->setBody($data);
+    }
+
+    /**
+     * Remove body field.
+     */
+    public function removeBody(string $key): self
+    {
+        unset($this->body[$key]);
+
+        return $this;
+    }
+
+    /**
+     * Replace query parameters.
+     */
+    // public function setQuery(array $data): self
+    // {
+    //     $this->query = $data;
+
+    //     return $this;
+    // }
+
+    /**
+     * Merge query parameters.
+     */
+    public function setQuery(array $data): self
+    {
+        $this->query = array_merge($this->query, $data);
+
+        return $this;
+    }
+
+    /**
+     * Remove query parameter.
+     */
+    public function removeQuery(string $key): self
+    {
+        unset($this->query[$key]);
+
+        return $this;
     }
 }

@@ -4,8 +4,8 @@
     <div class="d-flex flex-wrap gap-2">
         @for(const [index, option] of field.options.entries())
         <div class="form-check">
-            <input id="{{field.name + index}}" name="{{field.name}}" {{field.value && field.value.includes(option) ? 'checked=""' : ''}} value="{{option}}" type="radio" class="form-check-input">
-            <label for="{{field.name + index}}" class="form-check-label">{{ option }}</label>
+            <input id="{{field.name + index}}" name="{{field.name}}" {{field.value && field.value.includes(option.value) ? 'checked=""' : ''}} value="{{option.value}}" type="radio" class="form-check-input">
+            <label for="{{field.name + index}}" class="form-check-label">{{ option.label }}</label>
         </div>
         @endfor
     </div>

@@ -1,11 +1,8 @@
 import Route from "../src/core/routes.js";
-import Http from "./core/http.js";
+import villageRoute from "./config/routes/villages.js";
 import { isAuthenticated, isGuest } from "./libs/functions.js";
 
-const userData = {}
-
 // AUTH ROUTE
-
 Route.add("/login", 'views/layouts/auth', isGuest, function(){
     document.title = 'Login'
 }, ['AuthController', 'index'])
@@ -60,6 +57,23 @@ Route.add('/roles/:id', 'views/layouts/app', isAuthenticated, () => {
     document.title = 'Detail Peran'
 }, ['RoleController','show'])
 
+Route.add('/logs', 'views/layouts/app', isAuthenticated, () => {
+    document.title = 'Log Aktivitas'
+}, ['LogController','index'])
+
+Route.add('/logs/:id', 'views/layouts/app', isAuthenticated, () => {
+    document.title = 'Detail Aktivitas'
+}, ['LogController','show'])
+
+
+// Master Region and Village
+Route.add('/master/regions', 'views/layouts/app', isAuthenticated, () => {
+    document.title = 'Kecamatan'
+}, ['Master/RegionController','index'])
+
+Route.add('/master/villages', 'views/layouts/app', isAuthenticated, () => {
+    document.title = 'Desa / Kelurahan'
+}, ['Master/VillageController','index'])
 
 // Master Periods
 Route.add('/master/periods', 'views/layouts/app', isAuthenticated, () => {
@@ -117,5 +131,15 @@ Route.add('/master/data-sources/:id', 'views/layouts/app', isAuthenticated, () =
     document.title = 'Detail Sumber Data'
 }, ['Master/DataSourceController','show'])
 
+// master data KPM
+Route.add('/master/data-source-items', 'views/layouts/app', isAuthenticated, () => {
+    document.title = 'Daftar KPM'
+}, ['Master/DataSourceItemController','index'])
+
+Route.add('/master/data-source-items/:id', 'views/layouts/app', isAuthenticated, () => {
+    document.title = 'Detail Daftar KPM'
+}, ['Master/DataSourceItemController','show'])
+
+villageRoute(Route)
 
 export default Route.getRoutes();

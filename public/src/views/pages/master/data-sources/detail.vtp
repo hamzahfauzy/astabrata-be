@@ -1,0 +1,94 @@
+<!-- Header -->
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item">
+                <a href="/" router-link>Dashboard</a>
+            </li>
+            @component('breadcrumb', {
+                breadcrumbs: pageAttr.breadcrumbs,
+                title: pageAttr.title
+            })
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">
+                {{pageAttr.title}}
+            </h2>
+            <p class="text-muted mb-0">
+                {{pageAttr.subtitle}}
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="card detail-card rounded-0">
+    
+    <div class="card-header detail-header d-flex justify-content-between align-items-center">
+        <h5 class="detail-title">
+            Detail Information
+        </h5>
+    </div>
+    
+    <div class="card-body detail-body">
+        @for(const field of pageAttr.fields)
+        <div class="row detail-row">
+            <div class="col-sm-4 detail-label">{{field.label}}</div>
+            <div class="col-sm-8 detail-value">{{field.value ? field.value(data[field.key], data) : data[field.key]}}</div>
+        </div>
+        @endfor
+    </div>
+
+</div>
+
+<div class="card detail-card rounded-0 mt-3">
+    
+    <div class="card-header detail-header d-flex justify-content-between align-items-center">
+        <h5 class="detail-title">
+            Riwayat Eksekusi
+        </h5>
+    </div>
+    
+    <div class="card-body detail-body">
+        <div class="table-responsive">
+            <table class="table datatable table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th class="text-nowrap">Total Record</th>
+                        <th class="text-nowrap">Success Record</th>
+                        <th class="text-nowrap">Failed Record</th>
+                        <th class="text-nowrap">Message</th>
+                        <th class="text-nowrap">Dibuat Pada</th>
+                        <th class="text-nowrap">Dieksekusi Pada</th>
+                        <th class="text-nowrap">Selesai Pada</th>
+                    </tr>
+                </thead>
+            
+                <tbody>
+                    @for(const d of data.histories)
+                    <tr>
+                        <td class="py-3">{{ badge(d.status) }}</td>
+                        <td class="py-3">{{ d.total_records }}</td>
+                        <td class="py-3">{{ d.success_records }}</td>
+                        <td class="py-3">{{ d.failed_records }}</td>
+                        <td class="py-3">{{ d.error_message }}</td>
+                        <td class="py-3">{{ d.created_at }}</td>
+                        <td class="py-3">{{ d.started_at }}</td>
+                        <td class="py-3">{{ d.completed_at }}</td>
+                    </tr>
+                    @endfor
+                    
+                    @if(data.histories.length == 0)
+                    <tr>
+                        <td colspan="7"><span style="padding-top: 1rem;padding-bottom: 1rem;display:block;text-align: center;"><i>No Data Found!</i></span></td>
+                    </tr>
+                    @endif
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

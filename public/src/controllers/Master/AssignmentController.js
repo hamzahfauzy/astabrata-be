@@ -32,7 +32,7 @@ export default class AssignmentController extends CrudController {
             createLabel: 'Buat Penugasan',
             breadcrumbs: [],
             columns: [
-                {label: 'Code', key: 'code', value: data => '<span class="text-decoration-none link-brand font-monospace small">' + data + '</span>'},
+                {label: 'Kode', key: 'code', value: data => '<span class="text-decoration-none link-brand font-monospace small">' + data + '</span>'},
                 {
                     label: 'Nama', key: 'name',
                     value: function(data, record) {

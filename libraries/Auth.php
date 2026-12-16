@@ -106,6 +106,14 @@ class Auth
 
         unset($user->password);
 
+        $user->assignment = DB::table('user_assignment')
+                ->select('instances.id instance_id, instances.name instance_name, instances.region_type, CASE WHEN instances.region_type = 0 THEN "Kabupaten Asahan" ELSE instances.region_type END region, regions.id region_id, regions.code region_code, regions.name region_name, villages.id village_id, villages.code village_code, villages.name village_name')
+                ->leftJoin('users','users.id','=','user_assignment.user_id')
+                ->leftJoin('instances','instances.id','=','user_assignment.model_id AND user_assignment.model_name = "instances"')
+                ->leftJoin('regions','regions.id','=','instances.region_id')
+                ->leftJoin('villages','villages.id','=','instances.village_id')
+                ->where('user_assignment.user_id', $user->id)
+                ->first();
         $user->permissions = $this->permissions($user);
 
         return $user;
