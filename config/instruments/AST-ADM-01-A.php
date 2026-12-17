@@ -52,12 +52,14 @@ return [
 
         'print' => [
             'enabled' => true,
+            'permissions' => ['instances.village'],
             'available_when' => 'created',
         ],
 
         'upload' => [
             'enabled' => true,
             'available_when' => 'printed',
+            'permissions' => ['instances.village','instances.region'],
             'required' => true,
             'allowed_mime' => [
                 'application/pdf',
@@ -74,18 +76,6 @@ return [
                 'dinsos',
             ],
         ],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Digital Form
-    |--------------------------------------------------------------------------
-    */
-
-    'form' => [
-        'enabled' => false,
-        'mode' => 'manual',
-        'sections' => [],
     ],
 
     /*

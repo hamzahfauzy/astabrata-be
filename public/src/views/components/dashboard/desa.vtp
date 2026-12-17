@@ -296,8 +296,8 @@
                     <i class="bi bi-file-earmark-text-fill"></i>
                 </div>
                 <div>
-                    <div class="metric-title">Draf</div>
-                    <div class="metric-value">{{data.totalProfileDraft}}</div>
+                    <div class="metric-title">Identifikasi</div>
+                    <div class="metric-value">{{data.totalProfileIdentification}}</div>
                 </div>
             </div>
         </div>
@@ -308,8 +308,8 @@
                     <i class="bi bi-clock-fill"></i>
                 </div>
                 <div>
-                    <div class="metric-title">Menunggu Verifikasi</div>
-                    <div class="metric-value">{{data.totalProfileWait}}</div>
+                    <div class="metric-title">Layak Diusulkan</div>
+                    <div class="metric-value">{{data.totalProfileEligible}}</div>
                 </div>
             </div>
         </div>
@@ -365,9 +365,6 @@
                 <!-- Table Header & Action -->
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
                     <h6 class="fw-bold mb-0" style="color: #0f172a;">Daftar Profil Awal KPM Potensial Graduasi</h6>
-                    <a href="/kpm/profiles/create" class="btn btn-add-kpm d-flex align-items-center justify-content-center gap-2" router-link>
-                        <i class="bi bi-plus-lg"></i> Tambah Profil KPM
-                    </a>
                 </div>
 
                 <!-- Search Input -->
@@ -386,8 +383,7 @@
                                 <th>NIK</th>
                                 <th>Desa/Kelurahan</th>
                                 <th>Status</th>
-                                <!-- <th style="min-width: 110px;">Kelengkapan</th> -->
-                                <th class="text-center">Aksi</th>
+                                <th style="min-width: 110px;">Kelengkapan</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -396,40 +392,20 @@
                             <tr>
                                 <td class="fw-medium">AST-DS-{{profile.id}}</td>
                                 <td class="fw-bold">{{profile.name}}</td>
-                                <td>{{profile.personal_number}}</td>
-                                <td>{{profile.village}}</td>
+                                <td>{{profile.nik}}</td>
+                                <td>{{profile.village_name}}</td>
                                 <td>
-                                    @if(profile.stage == 'stage_1')
-                                    @if(profile.status == 'Menunggu Verifikasi')
-                                    <span class="status-badge badge-warning-soft">Menunggu Verifikasi</span>
-                                    @elseif(profile.status == 'Draft')
-                                    <span class="status-badge badge-info-soft">Draf</span>
-                                    @elseif(profile.status == 'Belum Sesuai')
-                                    <span class="status-badge badge-danger-soft">Perlu Perbaikan</span>
-                                    @endif
+                                    @if(profile.status == 'draft')
+                                    <span class="status-badge badge-danger-soft">Belum Publish</span>
                                     @else
-                                    <span class="status-badge badge-success-soft">Sudah Verifikasi</span>
+                                    <span class="status-badge badge-success-soft">Publish</span>
                                     @endif
                                 </td>
-                                <!-- <td>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="small fw-semibold">100%</span>
-                                    </div>
-                                    <div class="progress custom-progress mt-1">
-                                        <div class="progress-bar bg-success" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
-                                    </div>
-                                </td> -->
-                                <td class="text-center">
-                                    @if(profile.stage == 'stage_1')
-                                    @if(profile.status == 'Menunggu Verifikasi')
-                                    <a href="/kpm/profiles/{{profile.id}}" class="btn btn-action-outline">Lihat</a>
-                                    @elseif(profile.status == 'Draft')
-                                    <a href="/kpm/profiles/{{profile.id}}/edit" class="btn btn-action-blue">Lengkapi</a>
-                                    @elseif(profile.status == 'Belum Sesuai')
-                                    <a href="/kpm/profiles/{{profile.id}}/edit" class="btn btn-action-red">Perbaiki</a>
-                                    @endif
+                                <td>
+                                    @if(!profile.attachment_url)
+                                    <span class="status-badge badge-danger-soft">Belum Lengkap</span>
                                     @else
-                                    -
+                                    <span class="status-badge badge-success-soft">Lengkap</span>
                                     @endif
                                 </td>
                             </tr>

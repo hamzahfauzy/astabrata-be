@@ -8,7 +8,7 @@ export default async function (props, ctx) {
     {
         compName = 'kabupaten'
     }
-    else if(userData.roles.map(role => role.name).includes('Desa'))
+    else if(userData.roles.map(role => role.name).includes('Petugas Desa'))
     {
         compName = 'desa'
     }

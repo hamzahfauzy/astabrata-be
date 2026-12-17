@@ -28,7 +28,7 @@
     }
 
     // Tambah baris baru
-    addRowBtn.addEventListener('click', function () {
+    addRowBtn?.addEventListener('click', function () {
         const hasEmptyRow = tableBody.querySelector('tr.empty-row');
         if(hasEmptyRow)
         {
@@ -56,7 +56,7 @@
     });
 
     // Event delegation untuk menghapus baris dan kalkulasi otomatis saat input berubah
-    tableBody.addEventListener('click', function (e) {
+    tableBody?.addEventListener('click', function (e) {
         if (e.target.closest('.remove-row')) {
             const row = e.target.closest('tr');
             row.remove();

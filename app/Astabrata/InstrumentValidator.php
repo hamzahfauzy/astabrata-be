@@ -80,7 +80,10 @@ final class InstrumentValidator
                     continue;
                 }
 
-                $value = $input[$name] ?? null;
+                $value = $this->getFieldValue(
+                    $input,
+                    $field['name']
+                );
 
                 // Required.
                 if (!empty($field['required']) && $this->isEmpty($value)) {
@@ -95,22 +98,16 @@ final class InstrumentValidator
                 // Type.
                 $type = $field['type'] ?? 'text';
 
-                if (!$this->validateType($type, $value)) {
-                    $errors[$name] = 'Format data tidak valid.';
-                    continue;
-                }
-
-                // Options.
-                if (in_array($type, ['select', 'radio'], true)) {
-                    $options = array_column(
-                        $field['options'] ?? [],
-                        'id'
-                    );
-
-                    if (!in_array($value, $options, true)) {
-                        $errors[$name] = 'Pilihan tidak valid.';
+                if (($field['type'] ?? '') === 'select') {
+                    if (!$this->validateOptions($value, $field)) {
+                        $errors[$field['name']] = 'Pilihan tidak valid.';
                         continue;
                     }
+                }
+
+                if (!$this->validateFormat($value, $field)) {
+                    $errors[$name] = 'Format data tidak valid.';
+                    continue;
                 }
 
                 // Maximum length.
@@ -289,6 +286,23 @@ final class InstrumentValidator
         );
     }
 
+    private function validateFormat(
+        mixed $value,
+        array $field
+    ): bool {
+        switch ($field['type'] ?? 'text') {
+            case 'checkbox':
+                return $this->validateCheckbox($value, $field);
+
+            case 'radio':
+            case 'select':
+                return $this->validateOptions($value, $field);
+
+            default:
+                return true;
+        }
+    }
+
     /**
      * Validasi tipe field.
      */
@@ -329,8 +343,15 @@ final class InstrumentValidator
 
     private function isEmpty(mixed $value): bool
     {
-        return $value === null
-            || (is_string($value) && trim($value) === '');
+        if ($value === null || $value === '') {
+            return true;
+        }
+
+        if (is_string($value) && strtolower(trim($value)) === 'choose') {
+            return true;
+        }
+
+        return false;
     }
 
     private function evaluateResults(
@@ -406,5 +427,89 @@ final class InstrumentValidator
         }
 
         return $results;
+    }
+
+    private function getFieldValue(array $input, string $name, mixed $default = null): mixed
+    {
+        // Mendukung format flat jika suatu saat diperlukan.
+        if (array_key_exists($name, $input)) {
+            return $input[$name];
+        }
+
+        // Konversi periods[phone] menjadi:
+        // ['periods', 'phone']
+        preg_match_all('/^[^\[]+|\[([^\]]+)\]/', $name, $matches);
+
+        $keys = [];
+
+        foreach ($matches[0] as $index => $match) {
+            $keys[] = $index === 0
+                ? $match
+                : $matches[1][$index];
+        }
+
+        $value = $input;
+
+        foreach ($keys as $key) {
+            if (!is_array($value) || !array_key_exists($key, $value)) {
+                return $default;
+            }
+
+            $value = $value[$key];
+        }
+
+        return $value;
+    }
+
+    private function validateOptions(mixed $value, array $field): bool
+    {
+        if ($this->isEmpty($value)) {
+            return true;
+        }
+
+        $options = $field['options'] ?? [];
+
+        $allowedValues = array_map(
+            fn($option) => (string) (
+                is_array($option)
+                    ? ($option['value'] ?? '')
+                    : $option
+            ),
+            $options
+        );
+
+        return in_array((string) $value, $allowedValues, true);
+    }
+
+    private function validateCheckbox(mixed $value, array $field): bool
+    {
+        // Checkbox group harus berupa array.
+        if (!is_array($value)) {
+            return false;
+        }
+
+        $options = $field['options'] ?? [];
+
+        $allowedValues = array_map(
+            fn($option) => (string) (
+                is_array($option)
+                    ? ($option['value'] ?? '')
+                    : $option
+            ),
+            $options
+        );
+
+        // Setiap pilihan yang dikirim harus terdaftar di config.
+        foreach ($value as $item) {
+            if (!is_scalar($item)) {
+                return false;
+            }
+
+            if (!in_array((string) $item, $allowedValues, true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

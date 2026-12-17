@@ -255,7 +255,7 @@ export default class SubmissionController extends CrudController {
             }, 
             baseUrl: this.config.baseUrl, 
             data: {},
-            candidates
+            candidates, instrument_code: 'AST-ADM-01-B'
         })
     }
 

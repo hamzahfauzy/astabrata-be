@@ -44,7 +44,7 @@ class InstrumentController {
             $payload = $request->body();
             $candidateId = $request->body('candidate_id', 0);
             if(!$candidateId){
-                $data_source_item = DB::table('data_source_items')->where('nik', $payload['nik'])->first();
+                $data_source_item = DB::table('data_source_items')->where('id', $payload['data_source_item_id'])->first();
                 $candidateId = DB::table('candidates')->insert([
                     'data_source_item_id' => $data_source_item->id,
                     'nik' => $data_source_item->nik,
@@ -73,14 +73,37 @@ class InstrumentController {
             $formData = $validation['data'];
             $result = $validation['results'];
 
-            DB::table('candidate_instruments')->insert([
-                'candidate_id' => $candidateId,
-                'code' => $code,
+            $fileService = new InstrumentFileService();
+
+            try {
+                $formData = $fileService->process(
+                    $_FILES,
+                    $formData
+                );
+            } catch (Throwable $e) {
+                return Response::json($e->getMessage(), [], 422);
+            }
+
+            $existing = DB::table('candidate_instruments')->where('candidate_id', $candidateId)->where('code', $code)->first();
+            // Simpan submission.
+            $data = [
                 'form_data' => json_encode($formData),
-                'result' => json_encode($result),
-                'eligible_next_stage' => $result['eligible_next_stage'],
                 'created_by' => $request->user()->id
-            ]);
+            ];
+
+            if ($existing) {
+                DB::table('candidate_instruments')
+                    ->where('id', $existing->id)
+                    ->update($data);
+            } else {
+                $data['candidate_id'] = $candidateId;
+                $data['code'] = $code;
+                $data['result'] = json_encode($result);
+                $data['eligible_next_stage'] = $result['eligible_next_stage'] ?? true;
+
+                DB::table('candidate_instruments')->insert($data);
+            }
+
 
             DB::commit();
 
@@ -436,59 +459,13 @@ class InstrumentController {
         DB::table('submissions')->where('id', $id)->update([
             'attachment_url' => $filePath
         ]);
-            
-        // $submission = DB::table('submissions')->where('id', $id)->first();
-        // $instruments = config('instruments');
-        // $selectedInstrument = $instruments[$submission->code];
-
-        // $candidates = DB::table('submission_candidates')
-        //                 ->select('candidates.*')
-        //                 ->leftJoin('candidates', 'candidates.id', '=','submission_candidates.candidate_id')
-        //                 ->where('submission_candidates.submission_id', $id)
-        //                 ->get();
-
-        // foreach($candidates as $candidate)
-        // {
-        //     $candidateInstrument = DB::table('candidate_instruments')->where('code', $submission->code)->where('candidate_id', $candidate->id)->first();
-        //     if(!$candidateInstrument)
-        //     {
-        //         DB::table('candidate_instruments')
-        //                 ->insert([
-        //                     'candidate_id' => $candidate->id,
-        //                     'code' => $submission->code,
-        //                     'status' => 'draft',
-        //                     'eligible_next_stage' => 1,
-        //                     'created_by' => $request->user()->id,
-        //                     'attachment_url' => $filePath
-        //                 ]);
-        //     }
-        // }
-
-        // if(isset($selectedInstrument['lifecycle']['upload']['after_uploaded']) && $selectedInstrument['lifecycle']['upload']['after_uploaded'] == 'trigger_next_stage')
-        // {
-        //     $next = $selectedInstrument['next_instrument'];
-        //     foreach($candidates as $candidate)
-        //     {
-        //         $nextInstrument = DB::table('candidate_instruments')->where('code', $next)->where('candidate_id', $instrument->candidate_id)->first();
-        //         if(!$nextInstrument)
-        //         {
-        //             DB::table('candidate_instruments')->insert([
-        //                 'candidate_id' => $candidate->id,
-        //                 'code' => $next,
-        //                 'status' => 'draft',
-        //                 'eligible_next_stage' => 1,
-        //                 'created_by' => $request->user()->id
-        //             ]);
-        //         }
-        //     }
-        // }
 
         return Response::json('Berkas berhasil diupload.', []);
     }
 
     static function submissionDownload(Request $request){
         try {
-            $id = (int) $request->params('submission_id');
+            $id = (int) $request->params('id');
 
             if ($id <= 0) {
                 throw new InvalidArgumentException(

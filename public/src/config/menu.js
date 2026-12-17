@@ -1,3 +1,5 @@
+import companion from "./menus/companion.js"
+import region from "./menus/region.js"
 import villages from "./menus/villages.js"
 
 export default [
@@ -32,6 +34,8 @@ export default [
         ]
     },
 
-    ...villages
+    ...villages,
+    ...region,
+    ...companion
     
 ]

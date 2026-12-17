@@ -1,4 +1,6 @@
 import Route from "../src/core/routes.js";
+import companionRoute from "./config/routes/companion.js";
+import regionRoute from "./config/routes/region.js";
 import villageRoute from "./config/routes/villages.js";
 import { isAuthenticated, isGuest } from "./libs/functions.js";
 
@@ -141,5 +143,7 @@ Route.add('/master/data-source-items/:id', 'views/layouts/app', isAuthenticated,
 }, ['Master/DataSourceItemController','show'])
 
 villageRoute(Route)
+regionRoute(Route)
+companionRoute(Route)
 
 export default Route.getRoutes();

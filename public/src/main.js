@@ -11,6 +11,8 @@ import view from './core/view.js';
 import { doLogout, isRouteActive, setSideMenuActive, filterAction, isAllowed } from './libs/functions.js';
 import { apiUrl } from './config/env.js';
 import Dashboard from './components/Dashboard.js';
+import Rab from './components/Rab.js';
+import Pendapatan from './components/Pendapatan.js';
 
 Http.defaults.baseURL = apiUrl;
 
@@ -39,11 +41,21 @@ app.function('isStageAllowed', (userPermissions, stagePermission) => {
     );
 })
 
+app.function('getNestedValue', (data, path) => {
+    const keys = path.replace(/\]/g, '').split(/[\[.]/);
+
+    return keys.reduce((value, key) => {
+        return value?.[key];
+    }, data);
+})
+
 app.provide('menus', menu)
 app.component('vtp-input', Input)
 app.component('vtp-action', Action)
 app.component('breadcrumb', Breadcrumb)
 app.component('vtp-dashboard', Dashboard)
+app.component('rab', Rab)
+app.component('pendapatan', Pendapatan)
 app.component('vtp-notification', e => {
     return view.render('components/notification')
 })

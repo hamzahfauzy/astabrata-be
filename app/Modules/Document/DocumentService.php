@@ -53,6 +53,7 @@ final class DocumentService
 
         $data['creator'] = $creator;
         $data['code'] = $submission->code;
+        $data['created_at'] = $submission->created_at;
 
         $html = $this->renderer->render(
             $documentConfig['template'],

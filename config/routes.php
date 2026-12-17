@@ -67,14 +67,16 @@ Route::get('/master/villages', isAuthenticated(), permissionMiddleware('villages
 Route::get('/master/villages/find-by-region-name/{name}', isAuthenticated(), permissionMiddleware('villages.index'), [\App\Master\VillageController::class, 'findByRegionName']);
 Route::get('/master/villages/find-by-region-id/{id}', isAuthenticated(), permissionMiddleware('villages.index'), [\App\Master\VillageController::class, 'findByRegionId']);
 
-Route::get('/master/regions/get', isAuthenticated(), permissionMiddleware('regions.index'), [\App\Master\RegionController::class, 'index']);
+Route::get('/master/educations/get', isAuthenticated(), 'modules/educations/get');
+
+Route::get('/master/regions/get', isAuthenticated(), [\App\Master\RegionController::class, 'index']);
 Route::get('/master/regions', isAuthenticated(), permissionMiddleware('regions.index'), [\App\Master\RegionController::class, 'get']);
 
 Route::get('/master/data-source-items', isAuthenticated(), permissionMiddleware('data-source-items.index'), [\App\Master\DataSourceItemController::class, 'index']);
 Route::get('/master/data-source-items/{id}', isAuthenticated(), permissionMiddleware('data-source-items.show'), [\App\Master\DataSourceItemController::class, 'show']);
 
-Route::get('/instruments/{id}/print', isAuthenticatedUrl(), permissionMiddleware('instances.village'), [\App\Astabrata\InstrumentController::class, 'print']);
-Route::get('/instruments/{id}/download', isAuthenticatedUrl(), permissionMiddleware('instances.village'), [\App\Astabrata\InstrumentController::class, 'download']);
+Route::get('/instruments/{id}/print', isAuthenticatedUrl(), [\App\Astabrata\InstrumentController::class, 'print']);
+Route::get('/instruments/{id}/download', isAuthenticatedUrl(), [\App\Astabrata\InstrumentController::class, 'download']);
 
 Route::get('/instruments/{id}/submission-print', isAuthenticatedUrl(), [\App\Astabrata\InstrumentController::class, 'submissionPrint']);
 Route::get('/instruments/{id}/submission-download', isAuthenticatedUrl(), [\App\Astabrata\InstrumentController::class, 'submissionDownload']);
@@ -82,3 +84,5 @@ Route::get('/instruments/{id}/submission-download', isAuthenticatedUrl(), [\App\
 // Route::get('/dtsen/get-keluarga', isAuthenticated(), permissionMiddleware('dtsen.get-keluarga'), [\App\DtsenController::class, 'getKeluarga']);
 
 require 'routes/village.php';
+require 'routes/region.php';
+require 'routes/companion.php';

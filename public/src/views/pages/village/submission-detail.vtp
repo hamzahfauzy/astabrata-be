@@ -74,6 +74,7 @@
                         <th>Nama</th>
                         <th>NIK</th>
                         <th>No. KK</th>
+                        <th>Desa / Kelurahan</th>
                         <th>Hasil Identifikasi</th>
                         <th>Kelengkapan</th>
                         <th>Keterangan</th>
@@ -86,6 +87,7 @@
                         <td class="py-3">{{candidate.name}}</td>
                         <td class="py-3">{{candidate.nik}}</td>
                         <td class="py-3">{{candidate.no_kk}}</td>
+                        <td class="py-3">{{candidate.village_name}}</td>
                         <td class="py-3">{{candidate.instruments.find(i => i.code == 'AST-IDI-01').eligible_next_stage ? 'Layak Diusulkan' : 'Belum Layak'}}</td>
                         <td class="py-3">
                             <span class="{{candidate.administrative_status == 'Lengkap' ? 'text-success' : 'text-danger'}} fw-bold">{{candidate.administrative_status}}</span>
@@ -113,7 +115,7 @@
     </div>
     <div class="card-body detail-body">
         @for(const [key, lifecycle] of Object.entries(data.instrument.lifecycle))
-        @if(['print','upload'].includes(key))
+        @if(['print','upload'].includes(key) && isAllowed(lifecycle.permissions ?? ['*']))
         <div class="row detail-row">
             <div class="col-sm-4 detail-label">
                 {{key == 'print' ? 'Instrumen' : 'Instrumen yang telah di tanda tangani'}}
@@ -125,17 +127,19 @@
                     Cetak
                 </a>
                 @elseif(key == 'upload')
-                
-                @if(data.attachment_url)
-                <a href="/public/instruments/{{data.id}}/submission-download/{{data.id}}?auth_key={{userData.token}}" target="_blank" class="btn btn-primary rounded-0">
-                    <i class="bi bi-download"></i>
-                    Unduh
-                </a>
-                @else
+                @if(data.status == 'draft')
                 <button class="btn rounded-0 btn-secondary" onclick="document.getElementById('instrument_attachment_{{data.instrument.code}}').click()">
                     <i class="bi bi-upload"></i>
                     Upload
                 </button>
+                @endif
+                @if(data.attachment_url)
+                <a href="/public/instruments/{{data.id}}/submission-download?auth_key={{userData.token}}" target="_blank" class="btn btn-primary rounded-0">
+                    <i class="bi bi-download"></i>
+                    Unduh
+                </a>
+                @else
+                
                 @endif
                 <input type="file" class="attachment" data-instrumentid="{{data.id}}" name="attachment" id="instrument_attachment_{{data.instrument.code}}" style="opacity: 0;width: 0px;">
                 @endif

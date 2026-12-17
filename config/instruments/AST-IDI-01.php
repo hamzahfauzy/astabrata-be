@@ -24,6 +24,12 @@ return [
                 'key' => 'identity',
                 'title' => 'Identitas KPM',
                 'fields' => [
+                    [
+                        'name' => 'data_source_item_id',
+                        'label' => '',
+                        'type' => 'hidden',
+                        'keyValue' => 'id',
+                    ],
 
                     [
                         'name' => 'code',
@@ -573,6 +579,7 @@ return [
 
         'print' => [
             'enabled' => true,
+            'permissions' => ['instances.village'],
             'requires' => [
                 'form_submitted',
             ],
@@ -581,6 +588,7 @@ return [
         'upload' => [
             'enabled' => true,
             'required' => false,
+            'permissions' => ['instances.village','instances.region'],
             'requires' => [
                 'form_submitted',
             ],

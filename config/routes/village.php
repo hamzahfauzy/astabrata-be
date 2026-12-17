@@ -93,14 +93,14 @@ Route::patch('/village/statements/{id}/publish', isAuthenticated(), permissionMi
 
 Route::get('/village/submissions', isAuthenticated(), permissionMiddleware('instances.village'), function(Request $request){
     $user = $request->user();
-    $request->setQuery(['data_source_items.village_code' => $user->assignment->village_code]);
+    $request->setQuery(['instance_creator' => $user->assignment->instance_id]);
 }, [\App\Astabrata\SubmissionController::class, 'index']);
 
 Route::post('/village/submissions', isAuthenticated(), permissionMiddleware('instances.village'), function(Request $request){
     $user = $request->user();
     $request->mergeBody([
-        'instance_creator' => $user->assignment->village_id,
-        'instance_target' => $user->assignment->region_id,
+        'instance_creator' => $user->assignment->village_instance_id,
+        'instance_target' => $user->assignment->region_instance_id,
         'created_by' => $user->id,
     ]);
     // $request->setOtherData('village_code', ['value' => $user->assignment->village_code]);

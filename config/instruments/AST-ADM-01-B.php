@@ -5,6 +5,7 @@ return [
     'code' => 'AST-ADM-01-B',
 
     'name' => 'Surat Pengantar Desa/Kelurahan ke Kecamatan',
+    'next_instrument' => 'AST-PPSE-01',
 
     'sop' => [
         'AST-SOP-02',
@@ -53,12 +54,15 @@ return [
         'print' => [
             'enabled' => true,
             'available_when' => 'created',
+            'permissions' => ['instances.village']
         ],
 
         'upload' => [
             'enabled' => true,
             'available_when' => 'printed',
             'required' => true,
+            'permissions' => ['instances.village','instances.region'],
+            'after_uploaded' => 'trigger_next_stage',
             'allowed_mime' => [
                 'application/pdf',
                 'image/jpeg',
@@ -74,18 +78,6 @@ return [
                 'dinsos',
             ],
         ],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Digital Form
-    |--------------------------------------------------------------------------
-    */
-
-    'form' => [
-        'enabled' => false,
-        'mode' => 'manual',
-        'sections' => [],
     ],
 
     /*

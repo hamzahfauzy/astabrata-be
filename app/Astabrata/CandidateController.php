@@ -35,6 +35,7 @@ class CandidateController {
             'sortable' => [],
         ];
         $query = self::query();
+        
         $selectString = 'candidates.*, regions.name region_name, villages.name village_name, 1 is_identificated, last_instruments.code last_instrument_code';
 
         $stage = $request->otherData('stage', false);
@@ -42,20 +43,9 @@ class CandidateController {
         {
             $stageValue = $stage['value'];
             $query = $query->join('candidate_instruments','candidate_instruments.candidate_id','=','candidates.id AND candidate_instruments.code = "'.$stageValue.'"');
-            $selectString .= ', candidate_instruments.id instrument_id, candidate_instruments.eligible_next_stage, candidate_instruments.attachment_url, candidate_instruments.status instrument_status';
-            // if($stage['value'] == 'AST-IDI-01')
-            // {
-            // }
+            $selectString .= ', candidate_instruments.id instrument_id, candidate_instruments.eligible_next_stage, candidate_instruments.attachment_url, candidate_instruments.status instrument_status, CASE WHEN candidate_instruments.form_data IS NOT NULL THEN 1 ELSE 0 END is_filled';
 
-            // if($stage['value'] == 'administration')
-            // {
-            //     $query = $query
-            //             ->whereRaw(' EXISTS (SELECT 1 FROM candidate_instrument_attachments WHERE candidate_instrument_attachments.code = "AST-IDI-01" AND candidate_instrument_attachments.instrument_id = candidate_instruments.id AND candidate_instruments.eligible_next_stage = 1 AND candidate_instrument_attachments.attachment_url IS NOT NULL)')
-            //             ->leftJoin('candidate_instruments','candidate_instruments.candidate_id','=','candidates.id AND candidate_instruments.code = "AST-IDI-01"')
-            //             ->leftJoin('candidate_instrument_attachments adm1','adm1.instrument_id','=','candidate_instruments.id AND adm1.code = "AST-KSD-01"')
-            //             ->leftJoin('candidate_instrument_attachments adm2','adm2.instrument_id','=','candidate_instruments.id AND adm2.code = "AST-ADM-01"');
-            //     $selectString .= ', adm1.attachment_url is_bersedia, adm2.attachment_url is_keterangan';
-            // }
+            $config['filterable'][] = 'candidate_instruments.status';
         }
         
         $query = $query->select($selectString);
@@ -123,7 +113,15 @@ class CandidateController {
         return DB::table('candidates')
                 ->leftJoin('regions','regions.code','=','candidates.region_code')
                 ->leftJoin('villages','villages.code','=','candidates.village_code')
-                ->leftJoin('(SELECT candidate_id, code, eligible_next_stage, result, status FROM candidate_instruments ORDER BY id DESC LIMIT 1) last_instruments','last_instruments.candidate_id','=','candidates.id');
+                ->leftJoin('(SELECT ci1.*
+                                FROM candidate_instruments ci1
+                                INNER JOIN (
+                                    SELECT
+                                        candidate_id,
+                                        MAX(id) AS last_id
+                                    FROM candidate_instruments
+                                    GROUP BY candidate_id
+                                ) ci2 ON ci2.last_id = ci1.id) last_instruments','last_instruments.candidate_id','=','candidates.id');
     }
 
     static function submissionCandidates(Request $request){

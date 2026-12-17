@@ -49,6 +49,7 @@ return [
 
         'print' => [
             'enabled' => true,
+            'permissions' => ['instances.village'],
             'available_when' => 'created',
         ],
 
@@ -56,6 +57,7 @@ return [
             'enabled' => true,
             'available_when' => 'printed',
             'required' => true,
+            'permissions' => ['instances.village','instances.region'],
             'allowed_mime' => [
                 'application/pdf',
                 'image/jpeg',
@@ -82,12 +84,6 @@ return [
     | Tidak ada form input digital.
     | Data identitas diambil dari candidate.
     */
-
-    'form' => [
-        'enabled' => false,
-        'mode' => 'manual',
-        'sections' => [],
-    ],
 
     /*
     |--------------------------------------------------------------------------
