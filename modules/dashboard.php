@@ -12,7 +12,7 @@ $query = DB::table('data_source_items')
                 ->where('data_sources.status', 'ACTIVE')
                 ;
 
-$profiles = DB::table('data_source_items')->select('
+$profileSelectField = '
 data_source_items.id,
 data_source_items.name,
 CONCAT(
@@ -28,10 +28,8 @@ CONCAT(
 data_source_items.region_code,
 data_source_items.village_code,
 villages.name village_name,
-regions.name region_name,
-candidate_instruments.status,
-candidate_instruments.attachment_url
-')
+regions.name region_name';
+$profiles = DB::table('data_source_items')->select($profileSelectField)
         ->leftJoin('data_source_runs','data_source_runs.id','=','data_source_items.data_source_run_id')
         ->leftJoin('data_sources','data_sources.id','=','data_source_runs.data_source_id')
         ->leftJoin('regions','regions.code','=','data_source_items.region_code')
@@ -48,6 +46,10 @@ if(auth()->can('*'))
 else if(auth()->can('instances.village'))
 {
     $assigment = $user->assignment;
+
+    $profileSelectField .= ',
+    CASE WHEN candidate_instruments.status THEN candidate_instruments.status,
+    candidate_instruments.attachment_url';
 
     $query = $query->where('data_source_items.region_code','=',$assigment->region_code)
         ->where('data_source_items.village_code','=',$assigment->village_code)
